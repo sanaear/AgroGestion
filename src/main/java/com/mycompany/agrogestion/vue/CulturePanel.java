@@ -63,6 +63,7 @@ public class CulturePanel extends JPanel implements Actualisable{
         add(barre, BorderLayout.NORTH);
 
         actualiser();
+        Theme.decorer(this);
     }
 
     /** Relit la liste auprès du service et remplit le tableau. */

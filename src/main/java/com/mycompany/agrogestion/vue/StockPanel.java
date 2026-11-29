@@ -7,7 +7,6 @@ import com.mycompany.agrogestion.model.TypeMouvement;
 import com.mycompany.agrogestion.service.ProduitService;
 import com.mycompany.agrogestion.service.StockService;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
 import java.util.ArrayList;
@@ -87,6 +86,7 @@ public class StockPanel extends JPanel implements Actualisable {
         add(barre, BorderLayout.NORTH);
 
         actualiser();
+        Theme.decorer(this);
     }
 
     /** Relit les produits auprès du service et remplit le tableau du haut. */
@@ -265,9 +265,11 @@ public class StockPanel extends JPanel implements Actualisable {
                 boolean focus, int ligne, int colonne) {
             Component c = super.getTableCellRendererComponent(t, valeur, selectionnee, focus, ligne, colonne);
             boolean alerte = ligne < produits.size() && produits.get(ligne).estSousSeuil();
-            if (!selectionnee) {
-                c.setForeground(alerte ? Color.RED : t.getForeground());
+                        if (!selectionnee) {
+                c.setBackground(Theme.fondLigne(ligne));
+                c.setForeground(alerte ? Theme.ROUGE : Theme.TEXTE);
             }
+            setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 10));
             return c;
         }
     }

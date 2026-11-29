@@ -7,6 +7,7 @@ import com.mycompany.agrogestion.service.ParcelleService;
 import com.mycompany.agrogestion.service.StockService;
 import com.mycompany.agrogestion.service.VenteService;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
@@ -43,17 +44,21 @@ public class DashboardPanel extends JPanel implements Actualisable {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JPanel cartes = new JPanel(new GridLayout(1, 5, 10, 10));
-        cartes.add(carte("Employés actifs", employes));
-        cartes.add(carte("Masse salariale / mois", masseSalariale));
-        cartes.add(carte("Superficie totale", superficie));
-        cartes.add(carte("Valeur du stock", valeurStock));
-        cartes.add(carte("Chiffre d'affaires encaissé", chiffreAffaires));
+        JPanel cartes = new JPanel(new GridLayout(1, 5, 12, 12));
+        cartes.add(carte("EMPLOYÉS ACTIFS", employes, Theme.VERT));
+        cartes.add(carte("MASSE SALARIALE / MOIS", masseSalariale, Theme.TERRE));
+        cartes.add(carte("SUPERFICIE TOTALE", superficie, Theme.VERT_FORET));
+        cartes.add(carte("VALEUR DU STOCK", valeurStock, Theme.EPI));
+        cartes.add(carte("CHIFFRE D'AFFAIRES ENCAISSÉ", chiffreAffaires, Theme.EAU));
         add(cartes, BorderLayout.NORTH);
 
         JPanel zoneAlertes = new JPanel(new BorderLayout());
-        zoneAlertes.setBorder(BorderFactory.createTitledBorder("Produits à réapprovisionner"));
-        zoneAlertes.add(new JScrollPane(new JList<>(alertes)), BorderLayout.CENTER);
+        zoneAlertes.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
+        zoneAlertes.add(Theme.titreSection("Produits à réapprovisionner"), BorderLayout.NORTH);
+        JList<String> listeAlertes = new JList<>(alertes);
+        listeAlertes.setFixedCellHeight(30);
+        listeAlertes.setForeground(Theme.ROUGE);
+        zoneAlertes.add(new JScrollPane(listeAlertes), BorderLayout.CENTER);
         add(zoneAlertes, BorderLayout.CENTER);
 
         JButton boutonActualiser = new JButton("Actualiser");
@@ -63,6 +68,7 @@ public class DashboardPanel extends JPanel implements Actualisable {
         add(bas, BorderLayout.SOUTH);
 
         actualiser();
+        Theme.decorer(this);
     }
 
     /** Recalcule tous les indicateurs auprès des services. */
@@ -93,10 +99,20 @@ public class DashboardPanel extends JPanel implements Actualisable {
         return label;
     }
 
-    private static JPanel carte(String titre, JLabel valeur) {
-        JPanel carte = new JPanel(new BorderLayout());
+    /** Une carte blanche avec un liseré de couleur en haut, un petit titre et une grande valeur. */
+    private static JPanel carte(String titre, JLabel valeur, Color accent) {
+        JPanel carte = new JPanel(new BorderLayout(0, 8));
+        carte.setBackground(Color.WHITE);
         carte.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder(titre), BorderFactory.createEmptyBorder(10, 5, 10, 5)));
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(Theme.BORDURE),
+                        BorderFactory.createMatteBorder(5, 0, 0, 0, accent)),
+                BorderFactory.createEmptyBorder(12, 10, 16, 10)));
+        JLabel etiquette = new JLabel(titre, SwingConstants.CENTER);
+        etiquette.setFont(etiquette.getFont().deriveFont(Font.BOLD, 11f));
+        etiquette.setForeground(Theme.TEXTE_DOUX);
+        valeur.setForeground(accent);
+        carte.add(etiquette, BorderLayout.NORTH);
         carte.add(valeur, BorderLayout.CENTER);
         return carte;
     }

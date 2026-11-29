@@ -15,6 +15,8 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
 
         JTabbedPane onglets = new JTabbedPane();
+        onglets.setUI(new Theme.OngletsUI());
+        onglets.setFont(onglets.getFont().deriveFont(java.awt.Font.BOLD, 13f));
         onglets.addTab("Tableau de bord", new DashboardPanel(contexte.getEmployeService(),
                 contexte.getParcelleService(), contexte.getStockService(), contexte.getVenteService()));
         onglets.addTab("Employés", new EmployePanel(contexte.getEmployeService()));
@@ -35,6 +37,7 @@ public class MainFrame extends JFrame {
                 ((Actualisable) courant).actualiser();
             }
         });
-        add(onglets);
+        add(new Theme.Entete(), java.awt.BorderLayout.NORTH);
+        add(onglets, java.awt.BorderLayout.CENTER);
     }
 }

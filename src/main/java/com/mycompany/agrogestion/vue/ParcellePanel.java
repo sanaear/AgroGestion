@@ -17,7 +17,7 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 /** Écran de gestion des parcelles : liste, ajout, modification, suppression. */
-public class ParcellePanel extends JPanel {
+public class ParcellePanel extends JPanel implements Actualisable {
 
     private final ParcelleService service;
     private List<Parcelle> parcelles = new ArrayList<>();
@@ -56,7 +56,8 @@ public class ParcellePanel extends JPanel {
     }
 
     /** Relit la liste auprès du service et remplit le tableau. */
-    private void actualiser() {
+    @Override
+    public void actualiser() {
         modele.setRowCount(0);
         parcelles = new ArrayList<>();
         try {

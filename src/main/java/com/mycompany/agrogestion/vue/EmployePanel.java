@@ -20,7 +20,7 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 /** Écran de gestion des employés : liste, ajout, modification, suppression. */
-public class EmployePanel extends JPanel {
+public class EmployePanel extends JPanel implements Actualisable{
 
     private final EmployeService service;
     private List<Employe> employes = new ArrayList<>();
@@ -59,7 +59,8 @@ public class EmployePanel extends JPanel {
     }
 
     /** Relit la liste auprès du service et remplit le tableau. */
-    private void actualiser() {
+    @Override
+    public void actualiser() {
         modele.setRowCount(0);
         employes = new ArrayList<>();
         try {

@@ -17,7 +17,7 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 /** Écran de gestion des clients : liste, ajout, modification, suppression. */
-public class ClientPanel extends JPanel {
+public class ClientPanel extends JPanel implements Actualisable {
 
     private final ClientService service;
     private List<Client> clients = new ArrayList<>();
@@ -56,7 +56,8 @@ public class ClientPanel extends JPanel {
     }
 
     /** Relit la liste auprès du service et remplit le tableau. */
-    private void actualiser() {
+    @Override
+    public void actualiser() {
         modele.setRowCount(0);
         clients = new ArrayList<>();
         try {

@@ -17,7 +17,7 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 /** Écran de gestion des fournisseurs : liste, ajout, modification, suppression. */
-public class FournisseurPanel extends JPanel {
+public class FournisseurPanel extends JPanel implements Actualisable{
 
     private final FournisseurService service;
     private List<Fournisseur> fournisseurs = new ArrayList<>();
@@ -56,7 +56,8 @@ public class FournisseurPanel extends JPanel {
     }
 
     /** Relit la liste auprès du service et remplit le tableau. */
-    private void actualiser() {
+    @Override
+    public void actualiser() {
         modele.setRowCount(0);
         fournisseurs = new ArrayList<>();
         try {

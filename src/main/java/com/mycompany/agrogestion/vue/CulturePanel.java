@@ -22,7 +22,7 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 /** Écran de gestion des cultures : liste, ajout, modification, suppression. */
-public class CulturePanel extends JPanel {
+public class CulturePanel extends JPanel implements Actualisable{
 
     private static final String[] STATUTS = {"PLANIFIEE", "SEMEE", "EN_CROISSANCE", "RECOLTEE"};
     private static final String MESSAGE_DATE = "Date invalide : utilisez le format AAAA-MM-JJ (ex. 2026-03-01).";
@@ -66,7 +66,8 @@ public class CulturePanel extends JPanel {
     }
 
     /** Relit la liste auprès du service et remplit le tableau. */
-    private void actualiser() {
+    @Override
+    public void actualiser() {
         modele.setRowCount(0);
         cultures = new ArrayList<>();
         try {

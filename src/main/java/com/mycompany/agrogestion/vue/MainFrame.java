@@ -14,8 +14,9 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
 
         JTabbedPane onglets = new JTabbedPane();
-        onglets.addTab("Parcelles", new ParcellePanel(contexte.getParcelleService()));
         onglets.addTab("Employés", new EmployePanel(contexte.getEmployeService()));
+        onglets.addTab("Parcelles", new ParcellePanel(contexte.getParcelleService()));
+        onglets.addTab("Cultures", new CulturePanel(contexte.getCultureService(), contexte.getParcelleService()));
         onglets.addTab("Fournisseurs", new FournisseurPanel(contexte.getFournisseurService()));
         onglets.addTab("Clients", new ClientPanel(contexte.getClientService()));
         add(onglets);

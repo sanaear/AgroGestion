@@ -1,0 +1,165 @@
+package com.mycompany.agrogestion.vue;
+
+import com.mycompany.agrogestion.exceptions.AgroException;
+import com.mycompany.agrogestion.model.Fournisseur;
+import com.mycompany.agrogestion.service.FournisseurService;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
+/** Écran de gestion des fournisseurs : liste, ajout, modification, suppression. */
+public class FournisseurPanel extends JPanel {
+
+    private final FournisseurService service;
+    private List<Fournisseur> fournisseurs = new ArrayList<>();
+    private final DefaultTableModel modele = new DefaultTableModel(
+            new Object[]{"ID", "Nom", "Prénom", "Téléphone", "Code fournisseur", "Spécialité"}, 0) {
+        @Override
+        public boolean isCellEditable(int ligne, int colonne) {
+            return false;
+        }
+    };
+    private final JTable table = new JTable(modele);
+
+    public FournisseurPanel(FournisseurService service) {
+        this.service = service;
+        setLayout(new BorderLayout(8, 8));
+        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        add(new JScrollPane(table), BorderLayout.CENTER);
+
+        JButton boutonAjouter = new JButton("Ajouter...");
+        JButton boutonModifier = new JButton("Modifier...");
+        JButton boutonSupprimer = new JButton("Supprimer");
+        JButton boutonActualiser = new JButton("Actualiser");
+        boutonAjouter.addActionListener(e -> ajouter());
+        boutonModifier.addActionListener(e -> modifier());
+        boutonSupprimer.addActionListener(e -> supprimer());
+        boutonActualiser.addActionListener(e -> actualiser());
+
+        JPanel barre = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        barre.add(boutonAjouter);
+        barre.add(boutonModifier);
+        barre.add(boutonSupprimer);
+        barre.add(boutonActualiser);
+        add(barre, BorderLayout.NORTH);
+
+        actualiser();
+    }
+
+    /** Relit la liste auprès du service et remplit le tableau. */
+    private void actualiser() {
+        modele.setRowCount(0);
+        fournisseurs = new ArrayList<>();
+        try {
+            fournisseurs = service.listerFournisseurs();
+            for (Fournisseur c : fournisseurs) {
+                modele.addRow(new Object[]{c.getId(), c.getNom(), c.getPrenom(), c.getTelephone(),
+                    c.getCodeFournisseur(), c.getSpecialite()});
+            }
+        } catch (AgroException e) {
+            erreur(e.getMessage());
+        }
+    }
+
+    private void ajouter() {
+        Fournisseur nouveau = new Fournisseur();
+        try {
+            if (saisir(nouveau, "Nouveau fournisseur")) {
+                service.ajouterFournisseur(nouveau);
+                actualiser();
+            }
+        } catch (AgroException e) {
+            erreur(e.getMessage());
+        }
+    }
+
+    private void modifier() {
+        Fournisseur choisi = fournisseurSelectionne();
+        if (choisi == null) {
+            return;
+        }
+        // On travaille sur une copie : si la saisie est refusée, la liste affichée reste intacte
+        Fournisseur copie = new Fournisseur(choisi.getNom(), choisi.getPrenom(), choisi.getTelephone(),
+                choisi.getAdresse(), choisi.getEmail(), choisi.getCodeFournisseur(), choisi.getSpecialite());
+        copie.setId(choisi.getId());
+        try {
+            if (saisir(copie, "Modifier le fournisseur")) {
+                service.modifierFournisseur(copie);
+                actualiser();
+            }
+        } catch (AgroException e) {
+            erreur(e.getMessage());
+        }
+    }
+
+    private void supprimer() {
+        Fournisseur choisi = fournisseurSelectionne();
+        if (choisi == null) {
+            return;
+        }
+        int choix = JOptionPane.showConfirmDialog(this,
+                "Supprimer le fournisseur « " + choisi + " » ?", "Confirmation", JOptionPane.YES_NO_OPTION);
+        if (choix != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            service.supprimerFournisseur(choisi.getId());
+            actualiser();
+        } catch (AgroException e) {
+            erreur(e.getMessage());
+        }
+    }
+
+    /** Affiche le formulaire (pré-rempli avec c) ; renvoie false si l'utilisateur annule. */
+    private boolean saisir(Fournisseur c, String titre) {
+        JTextField nom = new JTextField(texte(c.getNom()));
+        JTextField prenom = new JTextField(texte(c.getPrenom()));
+        JTextField telephone = new JTextField(texte(c.getTelephone()));
+        JTextField adresse = new JTextField(texte(c.getAdresse()));
+        JTextField email = new JTextField(texte(c.getEmail()));
+        JTextField code = new JTextField(texte(c.getCodeFournisseur()));
+        JTextField type = new JTextField(texte(c.getSpecialite()));
+        Object[] formulaire = {"Nom :", nom, "Prénom :", prenom, "Téléphone :", telephone,
+            "Adresse :", adresse, "Email :", email, "Code fournisseur :", code, "Spécialité :", type};
+        int choix = JOptionPane.showConfirmDialog(this, formulaire, titre,
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (choix != JOptionPane.OK_OPTION) {
+            return false;
+        }
+        c.setNom(nom.getText().trim());
+        c.setPrenom(prenom.getText().trim());
+        c.setTelephone(telephone.getText().trim());
+        c.setAdresse(adresse.getText().trim());
+        c.setEmail(email.getText().trim());
+        c.setCodeFournisseur(code.getText().trim());
+        c.setSpecialite(type.getText().trim());
+        return true;
+    }
+
+    /** Renvoie le fournisseur de la ligne sélectionnée, ou null (avec un message) s'il n'y en a pas. */
+    private Fournisseur fournisseurSelectionne() {
+        int ligne = table.getSelectedRow();
+        if (ligne < 0) {
+            JOptionPane.showMessageDialog(this, "Sélectionnez d'abord un fournisseur.");
+            return null;
+        }
+        return fournisseurs.get(ligne);
+    }
+
+    private static String texte(String valeur) {
+        return valeur == null ? "" : valeur;
+    }
+
+    private void erreur(String message) {
+        JOptionPane.showMessageDialog(this, message, "Erreur", JOptionPane.ERROR_MESSAGE);
+    }
+}

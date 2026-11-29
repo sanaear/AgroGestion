@@ -15,6 +15,7 @@ public class MainFrame extends JFrame {
 
         JTabbedPane onglets = new JTabbedPane();
         onglets.addTab("Parcelles", new ParcellePanel(contexte.getParcelleService()));
+        onglets.addTab("Employés", new EmployePanel(contexte.getEmployeService()));
         add(onglets);
     }
 }
